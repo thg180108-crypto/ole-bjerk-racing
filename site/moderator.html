@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moderator · Ole Bjerk Racing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091321;color:#f3f7fc;font-family:system-ui,Arial}
+main{max-width:900px;margin:30px auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(25px,5vw,38px);margin:0}.green{color:#70edb1}.muted{color:#9fb2c9}
+.panel{background:#15253b;border:1px solid #304761;border-radius:15px;padding:18px;margin-top:16px}
+input{width:100%;padding:13px;background:#0b1728;color:#fff;border:1px solid #45617e;border-radius:9px;font:inherit;margin:8px 0 12px}
+button{border:0;border-radius:9px;padding:12px 16px;font-weight:800;cursor:pointer;background:#70edb1;color:#082217}
+button:disabled{opacity:.5}.danger{background:#f17b72;color:#2b0808}.secondary{background:#304761;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.stat{background:#0b1728;border:1px solid #304761;border-radius:12px;padding:16px}.stat strong{display:block;font-size:32px;color:#70edb1}
+table{width:100%;border-collapse:collapse;margin-top:10px}td,th{text-align:left;padding:10px;border-bottom:1px solid #304761}
+.status{padding:12px;border-radius:10px;background:#0b1728;margin-top:12px}
+.hidden{display:none}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.stat strong{font-size:27px}}
+</style></head><body><main>
+<div class="top"><div><h1>OLE BJERK <span class="green">MODERATOR</span></h1><div class="muted">Administrasjon av Racing Simulator 2.0</div></div><a href="/" style="color:#70edb1">← Til spelet</a></div>
+<section class="panel" id="login">
+<h2>Moderatorinnlogging</h2><p class="muted">Skriv inn moderatorpassordet som er lagra sikkert i Netlify-innstillingane.</p>
+<label for="password">Moderatorpassord</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Logg inn</button><div id="loginMsg" class="status" aria-live="polite">Passordet blir ikkje lagra på denne sida.</div>
+</section>
+<section class="panel hidden" id="dashboard">
+<div class="top"><h2>Spelstatistikk</h2><button class="secondary" id="refresh">Oppdater</button></div>
+<div class="grid">
+<div class="stat"><span class="muted">Løpsstartar</span><strong id="starts">0</strong></div>
+<div class="stat"><span class="muted">Fullførte løp</span><strong id="finishes">0</strong></div>
+<div class="stat"><span class="muted">Krasj</span><strong id="crashes">0</strong></div>
+</div>
+<div class="status" id="siteStatus">Status: lastar …</div>
+<div class="actions"><button class="danger" id="closeBtn">STENG SPELET</button><button id="openBtn">OPNE SPELET</button></div>
+<h2 style="margin-top:24px">Raskaste tider</h2>
+<table><thead><tr><th>#</th><th>Tid</th><th>Dato</th></tr></thead><tbody id="leaderboard"><tr><td colspan="3">Ingen tider enno</td></tr></tbody></table>
+<div class="actions"><button class="secondary" id="logout">Logg ut</button></div>
+</section>
+</main>
+<script>
+let adminPassword='';
+const $=id=>document.getElementById(id);
+const fmt=s=>{const m=Math.floor(s/60),sec=Math.floor(s%60),ms=Math.floor(s%1*1000);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+String(ms).padStart(3,'0')};
+async function api(path,method='GET'){
+ const r=await fetch('/api/game/admin/'+path,{method,headers:{'x-admin-password':adminPassword}});
+ const d=await r.json().catch(()=>({error:'Ugyldig svar frå serveren'}));
+ if(!r.ok)throw new Error(d.error||'Noko gjekk gale');return d;
+}
+async function loadStats(){
+ try{
+  const d=await api('stats');
+  $('starts').textContent=d.starts;$('finishes').textContent=d.finishes;$('crashes').textContent=d.crashes;
+  $('siteStatus').textContent=d.closed?'🔴 SPELET ER STENGT':'🟢 SPELET ER OPE';
+  $('leaderboard').innerHTML=d.leaderboard.length?d.leaderboard.map(x=>'<tr><td>'+x.rank+'</td><td>'+fmt(x.time)+'</td><td>'+new Date(x.date).toLocaleString('nn-NO')+'</td></tr>').join(''):'<tr><td colspan="3">Ingen fullførte løp enno</td></tr>';
+ }catch(e){$('loginMsg').textContent=e.message;$('loginMsg').style.color='#ff9a91';$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');}
+}
+$('loginBtn').onclick=async()=>{
+ adminPassword=$('password').value;
+ try{await api('stats');$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('loginMsg').textContent='Innlogging OK';loadStats();}
+ catch(e){$('loginMsg').textContent=e.message;adminPassword='';}
+};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+$('refresh').onclick=loadStats;
+$('closeBtn').onclick=async()=>{if(!confirm('Stengje spelet for alle besøkjande?'))return;try{await api('close','POST');loadStats()}catch(e){alert(e.message)}};
+$('openBtn').onclick=async()=>{try{await api('open','POST');loadStats()}catch(e){alert(e.message)}};
+$('logout').onclick=()=>{adminPassword='';$('password').value='';$('dashboard').classList.add('hidden');$('login').classList.remove('hidden')};
+</script></body></html>

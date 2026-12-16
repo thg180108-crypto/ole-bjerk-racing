@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="nn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ole Bjerk Racing Simulator 2.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091321;color:#f3f7fc;font-family:system-ui,Arial}main{max-width:1200px;margin:auto;padding:18px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{margin:0;font-size:clamp(26px,4vw,38px)}.green{color:#70edb1}.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;margin-top:16px}.panel{background:#15253b;border:1px solid #304761;border-radius:16px;padding:13px}.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.stat small{display:block;color:#9fb2c9;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat strong{font-size:23px;font-variant-numeric:tabular-nums}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:11px;background:#9bc5df}.controls{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:11px;color:#a9bbcf;font-size:12px}button{border:0;border-radius:9px;padding:11px 15px;background:#70edb1;color:#082217;font-weight:800;cursor:pointer}button.secondary{background:#304761;color:white}button:disabled{opacity:.5}input,select{width:100%;background:#0b1728;color:white;border:1px solid #3a5372;padding:10px;border-radius:8px;margin:6px 0 12px;font:inherit}label{font-size:12px;color:#a9bbcf}h2{font-size:17px;margin:3px 0 10px}p{font-size:12px;color:#a9bbcf;line-height:1.5}ol{padding-left:22px}li{padding:7px 0;border-bottom:1px solid #304761;font-size:12px}li span{float:right;color:#70edb1}.msg{background:#0b1728;border:1px solid #304761;border-radius:9px;padding:10px;margin-top:10px;font-size:13px;color:#d5e1ed;min-height:38px}.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);place-items:center;padding:15px;overflow:hidden;z-index:9999}.modal{background:#172b44;border:1px solid #45617e;border-radius:16px;padding:24px;text-align:center;width:min(420px,100%)}.big{font-size:38px;color:#70edb1;font-weight:900}.finish-headline{font-size:clamp(27px,5vw,42px);font-weight:1000;color:#ffe27a;text-shadow:0 0 12px #ff8a35,0 0 26px #ffd45b;margin:8px 0}.time-label{font-size:12px;letter-spacing:.18em;color:#a9bbcf;margin-top:16px}.rocket-show{position:absolute;inset:0;pointer-events:none;overflow:hidden}.rocket{position:absolute;bottom:-80px;font-size:36px;animation:rocketUp 2.2s ease-out infinite}.rocket.r1{left:12%}.rocket.r2{left:32%;animation-delay:.45s}.rocket.r3{left:68%;animation-delay:.2s}.rocket.r4{left:88%;animation-delay:.8s}@keyframes rocketUp{0%{transform:translateY(0) rotate(-35deg);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translateY(-115vh) rotate(-35deg);opacity:0}}.note{font-size:11px;color:#8196af}@media(max-width:800px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.fixed-driver{background:#0b1728;border:1px solid #304761;border-radius:9px;padding:11px;margin:8px 0;color:#70edb1}.fixed-driver span{display:block;color:#a9bbcf;font-size:11px;margin-top:3px}.attempt-counter{display:flex;align-items:center;justify-content:space-between;background:#0b1728;border:1px solid #45617e;border-radius:10px;padding:12px;margin-bottom:12px;font-size:12px;letter-spacing:.06em;color:#a9bbcf}.attempt-counter strong{font-size:28px;color:#70edb1;font-variant-numeric:tabular-nums}.scores{grid-column:1/-1}}@media(max-width:520px){main{padding:9px}.side{display:block}.stat strong{font-size:18px}}
+
+.mobile-controls{display:none;justify-content:space-between;align-items:end;gap:14px;margin-top:12px;user-select:none;-webkit-user-select:none;touch-action:none}
+.mobile-pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,52px);gap:5px}
+.mobile-pedals{display:grid;grid-template-columns:repeat(2,minmax(64px,1fr));gap:7px;align-items:end}
+.mobile-controls button{min-width:0;padding:0;border:1px solid #8ba6c2;border-radius:13px;background:rgba(48,71,97,.95);color:#fff;font-size:19px;font-weight:900;box-shadow:0 3px 0 #17283b;touch-action:none}
+.mobile-controls button:active,.mobile-controls button.pressed{background:#70edb1;color:#082217;transform:translateY(2px);box-shadow:0 1px 0 #17283b}
+.mobile-pad [data-key="ArrowUp"]{grid-column:2;grid-row:1}
+.mobile-pad [data-key="ArrowLeft"]{grid-column:1;grid-row:2}
+.mobile-pad [data-key="ArrowDown"]{grid-column:2;grid-row:2}
+.mobile-pad [data-key="ArrowRight"]{grid-column:3;grid-row:2}
+.mobile-pedals button{height:68px;font-size:13px;letter-spacing:.03em}
+.mobile-pedals [data-key="ArrowUp"]{background:#237b55}
+.mobile-pedals [data-key="ArrowDown"]{background:#9b493d}
+.mobile-pedals [data-key="ShiftLeft"]{grid-column:1/-1;height:42px;background:#8b6b22}
+.mobile-device .mobile-controls{display:flex}.mobile-device .controls>span{font-size:10px}
+@media(max-width:420px){.mobile-pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px)}.mobile-pedals{grid-template-columns:repeat(2,minmax(56px,1fr))}.mobile-pedals button{height:62px}}
+</style></head><body><main>
+<div class="head"><div><h1>OLE BJERK <span class="green">RACING SIMULATOR 2.0</span></h1><div style="color:#a9bbcf">Norsk fjellveg · Chase camera · Time Trial</div></div><b class="green">KØYR HEILE TIDA DU TRENG</b></div>
+<div class="layout"><section class="panel">
+<div class="hud"><div class="stat"><small>Tid</small><strong id="timer">00:00.000</strong></div><div class="stat"><small>Fart</small><strong id="speed">0 km/t</strong></div><div class="stat"><small>Gir</small><strong id="gear">N</strong></div><div class="stat"><small>Strekning</small><strong id="progress">0%</strong></div></div>
+<canvas id="game" width="960" height="540"></canvas>
+
+<div class="mobile-controls" id="mobileControls" aria-label="Berøringskontrollar">
+  <div class="mobile-pad">
+    <button type="button" data-key="ArrowUp" aria-label="Fram">▲</button>
+    <button type="button" data-key="ArrowLeft" aria-label="Venstre">◀</button>
+    <button type="button" data-key="ArrowDown" aria-label="Bakover">▼</button>
+    <button type="button" data-key="ArrowRight" aria-label="Høgre">▶</button>
+  </div>
+  <div class="mobile-pedals">
+    <button type="button" data-key="ArrowUp">GASS</button>
+    <button type="button" data-key="ArrowDown">BREMS<br>REVERS</button>
+    <button type="button" data-key="ShiftLeft">TURBO</button>
+  </div>
+</div>
+<div class="controls"><span>PC: WASD / piltastar · Mobil: bruk knappane under bilen</span><button id="start">START LØP</button></div><div class="msg" id="msg">Vel bil, skriv namn og start løpet. Ingen tidsgrense!</div>
+</section><aside class="panel side">
+<div><h2>Vel bil</h2><label>Bilmodell</label><select id="car"><option>Sports Coupé</option><option>Muscle GT</option><option>Rally Sport</option><option>Supercar</option></select>
+<label>Farge</label><select id="paint"><option value="#d92e35">Racingraud</option><option value="#167cda">Blå</option><option value="#222a33">Svart metallic</option><option value="#e8e9e6">Perlekvit</option><option value="#20a66b">Grøn</option></select>
+<div class="fixed-driver"><strong>Førar: OLE</strong><span>Alle forsøk blir registrerte som Ole.</span></div>
+<p>Framhjula svingar med bilen. Køyr gjennom krappe hårnålssvingar og ein ordentleg tunnel. Fjell står utanfor vegen og gir kollisjon om du treff dei. SHIFT gir turbo.</p><p class="note">Automatgir · Motorlyd · Kollisjonar · Ingen tidsgrense</p></div>
+<div class="scores"><div class="attempt-counter">ANTALL FORSØK <strong id="attempts">0</strong></div><h2>🏆 Topp 10</h2><ol id="scores"><li>Ingen tider enno</li></ol><button class="secondary" id="clear" style="width:100%">Nullstill lokale tider</button></div>
+</aside></div><p class="note">OLE BJERK RACING 2.0 · fri asfalt utan hindringar · Spelet køyrer i nettlesaren. Resultatlista er førebels lokal på denne eininga.</p></main>
+<div class="overlay" id="overlay"><div class="rocket-show" id="rocketShow" aria-hidden="true"><span class="rocket r1">🚀</span><span class="rocket r2">🚀</span><span class="rocket r3">🚀</span><span class="rocket r4">🚀</span></div><div class="modal"><div class="finish-headline" id="finishHeadline" style="display:none">Ole Bjerk Good Boy 🚀</div><h2 id="resultTitle">I MÅL!</h2><div class="time-label" id="timeLabel">TIDA DI</div><div class="big" id="resultTime"></div><p id="resultText">Tida di er registrert.</p><button id="again">START PÅ NYTT</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=> {
+const ua=navigator.userAgent||'';
+const mobileUA=/Android|iPhone|iPod|iPad|Mobile|Tablet/i.test(ua);
+const ipadLike=navigator.platform==='MacIntel' && navigator.maxTouchPoints>1;
+const isMobileDevice=(navigator.userAgentData && typeof navigator.userAgentData.mobile==='boolean')
+  ? navigator.userAgentData.mobile
+  : (mobileUA || ipadLike);
+document.body.classList.toggle('mobile-device',isMobileDevice);
+const $=id=>document.getElementById(id), canvas=$('game');
+if(!window.THREE){$('msg').textContent='3D-motoren kunne ikkje lastast. Sjekk internett og last sida på nytt.';return}
+const T=THREE;let scene,camera,renderer,car,road,roadLen=0,route=[],clock;
+let running=false,elapsed=0,dist=0,speed=0,offset=0,last=0,raf=0,audio=null,engine=null,engineGain=null,obstacles=[],steerAngle=0,lateralVelocity=0,frontWheelPivots=[],headingOffset=0,jumpHeight=0,jumpVelocity=0,ramps=[],carWorld=null,carYaw=0,nearestRoadDistance=0,nearestRoadY=0;
+const TOTAL=9000,keys=Object.create(null);
+function clearKeys(){for(const k of Object.keys(keys))delete keys[k]}
+function terrainHeight(x,z){
+ // Broad, gentle terrain undulation. High-frequency bumps made the road
+ // surface itself uneven, causing the car to bounce while driving on asphalt.
+ const rolling=5*Math.sin(x*.0022+z*.00012)+3*Math.sin(z*.00019)+1.2*Math.sin(x*.004-z*.00022)+0.35*Math.sin(x*.007+z*.00035);
+ const ridgeA=165*Math.exp(-((x-410)*(x-410)+(z+2350)*(z+2350))/36250);
+ const ridgeB=205*Math.exp(-((x+520)*(x+520)+(z+5600)*(z+5600))/46250);
+ const ridgeC=135*Math.exp(-((x-350)*(x-350)+(z+7550)*(z+7550))/28750);
+ const valley= -28*Math.exp(-((x+40)*(x+40))/80000);
+ return rolling+ridgeA+ridgeB+ridgeC+valley-18;
+}
+function point(t){
+ const a=t*Math.PI*2,z=-TOTAL*t;
+ const x=205*Math.sin(a*1.25)+92*Math.sin(a*3.9)+38*Math.sin(a*8.1)+
+         58*Math.sin(a*5.4+1.1);
+ return new T.Vector3(x,terrainHeight(x,z)+.65,z)
+}
+function tangent(t){return point(Math.min(1,t+.0005)).sub(point(Math.max(0,t-.0005))).normalize()}
+function mat(color,rough=1,metal=0){return new T.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
+function sampleRouteForBuild(t){let idx=Math.max(0,Math.min(route.length-2,Math.floor(t*(route.length-1)))),f=t*(route.length-1)-idx,a=route[idx],b=route[idx+1];return {p:a.p.clone().lerp(b.p,f),t:a.t.clone().lerp(b.t,f).normalize()}}
+function addBox(w,h,d,m,x,y,z,parent=scene){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
+function init(){
+ scene=new T.Scene();scene.background=new T.Color(0x55a9e8);scene.fog=new T.Fog(0xa8d2e9,1500,5200);
+ camera=new T.PerspectiveCamera(66,16/9,.1,5000);
+ renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(960,540,false);
+ // Bright Nordic daytime sky dome, warm sun and soft cloud banks.
+ const skyGeo=new T.SphereGeometry(4700,32,20),skyPos=skyGeo.attributes.position,skyColors=[];
+ for(let i=0;i<skyPos.count;i++){let h=T.MathUtils.clamp((skyPos.getY(i)/4700+0.08)/1.08,0,1);let low=new T.Color(0xd9f0ff),high=new T.Color(0x0873c5);low.lerp(high,h);skyColors.push(low.r,low.g,low.b)}
+ skyGeo.setAttribute('color',new T.Float32BufferAttribute(skyColors,3));
+ const sky=new T.Mesh(skyGeo,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false}));scene.add(sky);
+ scene.add(new T.HemisphereLight(0xe5f4ff,0x526247,1.85));
+ let sun=new T.DirectionalLight(0xfff1d4,2.0);sun.position.set(-900,1200,-1500);scene.add(sun);
+ const sunBall=new T.Mesh(new T.SphereGeometry(62,32,20),new T.MeshBasicMaterial({color:0xfff6d5,fog:false}));sunBall.position.set(-1500,1050,-3000);scene.add(sunBall);
+ const cloudMat=new T.MeshBasicMaterial({color:0xf4f8fa,transparent:true,opacity:.78,fog:false});
+ for(let c=0;c<15;c++){let cloud=new T.Group();let cx=-1800+Math.random()*3600,cy=650+Math.random()*500,cz=-TOTAL+Math.random()*TOTAL;for(let j=0;j<5;j++){let puff=new T.Mesh(new T.SphereGeometry(35+Math.random()*35,10,8),cloudMat);puff.position.set(j*42-80,Math.random()*18,Math.random()*25);puff.scale.y=.45;cloud.add(puff)}cloud.position.set(cx,cy,cz);scene.add(cloud)}
+ const gx=100,gz=360,gw=1800,gd=TOTAL+1200,gv=[],gi=[];
+ for(let iz=0;iz<=gz;iz++){for(let ix=0;ix<=gx;ix++){let x=-gw/2+gw*ix/gx,z=600-gd*iz/gz;gv.push(x,terrainHeight(x,z)-1,z);if(ix<gx&&iz<gz){let a=iz*(gx+1)+ix;gi.push(a,a+1,a+gx+1,a+1,a+gx+2,a+gx+1)}}}
+ let tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(gv,3));tg.setIndex(gi);
+ const gc=[];for(let i=0;i<gv.length;i+=3){let x=gv[i],y=gv[i+1],z=gv[i+2],n=.5+.5*Math.sin(x*.021+z*.013)*Math.cos(z*.009);let snowy=(y>115&&Math.sin(x*.017+z*.013)>.28);let c=new T.Color(snowy?0xdce8ed:(y>90?0x777c79:(n>.66?0x52744b:0x365e3c)));gc.push(c.r,c.g,c.b)}
+ tg.setAttribute('color',new T.Float32BufferAttribute(gc,3));tg.computeVertexNormals();
+ let ground=new T.Mesh(tg,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));ground.receiveShadow=true;scene.add(ground);
+ let pts=[];for(let i=0;i<=700;i++){let p=point(i/700);pts.push(p);route.push({p,t:tangent(i/700)})}
+ // Once route samples exist, lower the terrain beneath the asphalt corridor.
+ // This prevents the landscape mesh from poking through or covering the road.
+ const posAttr=tg.attributes.position;
+ for(let vi=0;vi<posAttr.count;vi++){
+   const x=posAttr.getX(vi),z=posAttr.getZ(vi);
+   let best=Infinity,roadY=0;
+   for(let ri=0;ri<route.length-1;ri++){
+     const ra=route[ri].p,rb=route[ri+1].p,dx=rb.x-ra.x,dz=rb.z-ra.z,den=dx*dx+dz*dz;
+     const f=den>0?Math.max(0,Math.min(1,((x-ra.x)*dx+(z-ra.z)*dz)/den)):0;
+     const ex=x-(ra.x+dx*f),ez=z-(ra.z+dz*f),d=ex*ex+ez*ez;
+     if(d<best){best=d;roadY=ra.y+(rb.y-ra.y)*f}
+   }
+   if(best<18*18)posAttr.setY(vi,Math.min(posAttr.getY(vi),roadY-1.8));
+ }
+ tg.computeVertexNormals();ground.geometry=tg;
+ const curve=new T.CatmullRomCurve3(pts),N=1000,vertices=[],indices=[];
+ for(let i=0;i<=N;i++){let t=i/N,p=curve.getPointAt(t),tan=tangent(t),side=new T.Vector3(-tan.z,0,tan.x).normalize();vertices.push(p.x-side.x*13,p.y,p.z-side.z*13,p.x+side.x*13,p.y,p.z+side.z*13);if(i<N){let a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}}
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();road=new T.Mesh(geo,mat(0x353b40,.95));scene.add(road);
+ // Gravel shoulders, white edge lines and broken centre markings make the road read clearly.
+ const shoulderMat=mat(0x77786c,.98),edgeWhite=mat(0xf0eee3,.8),centreYellow=mat(0xf1d36a,.8);
+ for(let i=0;i<1000;i++){let t=i/1000,p=curve.getPointAt(t),tan=tangent(t),side=new T.Vector3(-tan.z,0,tan.x).normalize();
+   for(let sg of [-1,1]){
+     let shoulder=addBox(1.8,.12,2.0,shoulderMat,p.x+side.x*sg*14.1,p.y-.04,p.z+side.z*sg*14.1);shoulder.rotation.y=Math.atan2(-tan.x,-tan.z);
+     let edge=addBox(.16,.035,1.6,edgeWhite,p.x+side.x*sg*12.85,p.y+.045,p.z+side.z*sg*12.85);edge.rotation.y=Math.atan2(-tan.x,-tan.z);
+   }
+   if(i%12<6){let mark=addBox(.16,.045,3.2,centreYellow,p.x,p.y+.055,p.z);mark.rotation.y=Math.atan2(-tan.x,-tan.z)}
+ }
+ // Winter roadside details: snowbanks and reflective snow poles.
+ const roadsideSnowMat=mat(0xe8f1f5,.92),poleMat=mat(0xf5f5ed,.75),redMat=mat(0xd94336,.7);
+ for(let i=0;i<1000;i+=5){
+   let t=i/1000,p=curve.getPointAt(t),tan=tangent(t),side=new T.Vector3(-tan.z,0,tan.x).normalize();
+   for(let sg of [-1,1]){
+     let bx=p.x+side.x*sg*15.8,bz=p.z+side.z*sg*15.8;
+     let bank=new T.Mesh(new T.CylinderGeometry(.12,.62,.5,7),roadsideSnowMat);
+     bank.position.set(bx,p.y+.18,bz);bank.rotation.z=Math.PI/2;scene.add(bank);
+   }
+ }
+ for(let i=0;i<1000;i+=8){
+   let t=i/1000,p=curve.getPointAt(t),tan=tangent(t),side=new T.Vector3(-tan.z,0,tan.x).normalize();
+   for(let sg of [-1,1]){
+     let x=p.x+side.x*sg*16.5,z=p.z+side.z*sg*16.5;
+     let pole=new T.Mesh(new T.CylinderGeometry(.075,.09,2.0,8),poleMat);
+     pole.position.set(x,p.y+1.0,z);scene.add(pole);
+     let tip=new T.Mesh(new T.CylinderGeometry(.078,.078,.48,8),redMat);
+     tip.position.set(x,p.y+1.72,z);scene.add(tip);
+   }
+ }
+ const rail=mat(0xb9c2c5,.4,.55),white=mat(0xe7e4d5),treeM=[mat(0x1d4937),mat(0x2b5a3d),mat(0x345f43)];
+ for(let i=0;i<700;i++){let t=.01+Math.random()*.98,p=curve.getPointAt(t),tan=tangent(t),side=new T.Vector3(-tan.z,0,tan.x).normalize(),sgn=Math.random()<.5?-1:1,d=23+Math.random()*140;p.addScaledVector(side,sgn*d);let h=9+Math.random()*18;
+ if(Math.random()<.82){let trunk=new T.Mesh(new T.CylinderGeometry(.3,.5,h*.3,5),mat(0x59432e));trunk.position.set(p.x,p.y+h*.15,p.z);scene.add(trunk);let top=new T.Mesh(new T.ConeGeometry(2.5+Math.random()*2,h,6),treeM[i%3]);top.position.set(p.x,p.y+h*.62,p.z);scene.add(top);obstacles.push({x:p.x,z:p.z,r:2.8})}
+ else{let r=4+Math.random()*7,rock=new T.Mesh(new T.DodecahedronGeometry(r),mat(0x687474));rock.position.set(p.x,p.y+2,p.z);scene.add(rock);obstacles.push({x:p.x,z:p.z,r:r*.8})}
+ }
+ // Extra foreground scenery: shrubs, boulders and layered tree clusters beside the road.
+ const shrubMats=[mat(0x31583a),mat(0x456b40),mat(0x65734a)],stoneMats=[mat(0x687477),mat(0x81898a)];
+ for(let i=0;i<520;i++){
+   let t=.015+Math.random()*.97,p=curve.getPointAt(t),tan=tangent(t),side=new T.Vector3(-tan.z,0,tan.x).normalize();
+   let sg=Math.random()<.5?-1:1,d=23+Math.random()*115;p.addScaledVector(side,sg*d);
+   if(Math.random()<.62){
+     let r=1.2+Math.random()*2.8,h=2+Math.random()*5;
+     let bush=new T.Mesh(new T.IcosahedronGeometry(r,1),shrubMats[i%3]);bush.position.set(p.x,p.y+h*.35,p.z);bush.scale.y=.65;scene.add(bush);
+   }else{
+     let r=1.5+Math.random()*4,rock=new T.Mesh(new T.DodecahedronGeometry(r,1),stoneMats[i%2]);rock.position.set(p.x,p.y+r*.35,p.z);rock.rotation.set(Math.random(),Math.random(),Math.random());scene.add(rock);
+   }
+ }
+ // Guardrail posts and continuous rails along selected exposed sections
+ for(let i=0;i<350;i++){let t=i/350,p=curve.getPointAt(t),tan=tangent(t),side=new T.Vector3(-tan.z,0,tan.x).normalize();for(let s of [-1,1]){let q=p.clone().addScaledVector(side,s*16.2);if(i%2===0){let post=addBox(.16,1.05,.16,rail,q.x,q.y+.52,q.z);post.rotation.y=Math.atan2(-tan.x,-tan.z)}if(i%7===0){let dash=addBox(.18,.035,3.3,white,q.x,q.y+.09,q.z);dash.rotation.y=Math.atan2(-tan.x,-tan.z)}}}
+ // Distant Norwegian mountain ranges: jagged irregular ridgelines, rock faces and snow caps.
+ const rockMats=[mat(0x596b70,.98),mat(0x718184,.98),mat(0x879493,.98)],snowMat=mat(0xe6edf0,.9);
+ function makeMountain(x,z,r,h,seed){
+   const g=new T.BufferGeometry(),v=[],idx=[],seg=11,rings=4;
+   for(let ring=0;ring<=rings;ring++){let f=ring/rings;
+     for(let j=0;j<seg;j++){let a=j/seg*Math.PI*2,noise=1+Math.sin(j*12.37+seed)*.16+Math.cos(j*4.1+seed)*.1;
+       let rr=r*(1-f)*noise+((ring===rings)?0:0),yy=h*f;
+       v.push(Math.cos(a)*rr,yy,Math.sin(a)*rr);
+     }
+   }
+   for(let ring=0;ring<rings;ring++)for(let j=0;j<seg;j++){let a=ring*seg+j,b=ring*seg+(j+1)%seg,c=(ring+1)*seg+j,d=(ring+1)*seg+(j+1)%seg;idx.push(a,b,c,b,d,c)}
+   g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();
+   let mesh=new T.Mesh(g,rockMats[seed%rockMats.length]);mesh.position.set(x,terrainHeight(x,z)-4,z);mesh.rotation.y=seed*.71;scene.add(mesh);
+   let cap=new T.Mesh(new T.ConeGeometry(r*.34,h*.34,seg),snowMat);cap.position.set(x,terrainHeight(x,z)+h*.84,z);cap.rotation.y=seed*.71;scene.add(cap);
+ }
+ for(let i=0;i<96;i++){
+   let t=.008+Math.random()*.984,f=sampleRouteForBuild(t),side=new T.Vector3(-f.t.z,0,f.t.x).normalize();
+   let sign=i%2===0?1:-1,dist=430+Math.random()*850,pos=f.p.clone().addScaledVector(side,sign*dist);
+   let h=220+Math.random()*390,r=150+Math.random()*230;
+   makeMountain(pos.x,pos.z,r,h,i);
+   obstacles.push({x:pos.x,z:pos.z,r:r*.72,label:'fjell'});
+ }
+ // The driving surface is intentionally kept completely clear: no ramps or barriers.
+ // Proper drive-through mountain tunnel: dark interior, side walls, roof and lights.
+ let tp=curve.getPointAt(.48),tt=tangent(.48),group=new T.Group();
+ group.position.copy(tp);group.rotation.y=Math.atan2(-tt.x,-tt.z);
+ const tunnelDark=mat(0x202a30,.98),tunnelEdge=mat(0x707b7e,.85),lampMat=new T.MeshStandardMaterial({color:0xffe7a8,emissive:0xffc65d,emissiveIntensity:1.2});
+ addBox(28,12,190,tunnelDark,0,5.7,0,group);
+ addBox(1.0,11.5,190,tunnelEdge,-14.1,5.7,0,group);addBox(1.0,11.5,190,tunnelEdge,14.1,5.7,0,group);
+ addBox(29,1.0,190,tunnelEdge,0,11.5,0,group);
+ // Open portal faces make the entrance and exit visible.
+ for(let z of [-95,95]){addBox(29,.7,1.2,tunnelEdge,0,11.8,z,group)}
+ for(let z=-75;z<=75;z+=30){addBox(1.0,.18,1.5,lampMat,-11.5,10.7,z,group);addBox(1.0,.18,1.5,lampMat,11.5,10.7,z,group)}
+ scene.add(group);
+ // Finish gantry and a black-and-white line painted across the whole road.
+ let fp=curve.getPointAt(1.0),ft=tangent(1.0),finish=new T.Group();finish.position.copy(fp);finish.rotation.y=Math.atan2(-ft.x,-ft.z);
+ const fm=mat(0xf4f4ef,.7),darkTile=mat(0x17202a,.8);
+ for(let k=0;k<28;k++){let tile=addBox(1,.09,.95,(k%2)?fm:darkTile,-13.5+k, .78,0,finish)}
+ const gateMat=mat(0x75edb4,.4,.25);addBox(.55,6,.55,gateMat,-13.5,3,0,finish);addBox(.55,6,.55,gateMat,13.5,3,0,finish);addBox(28,.5,.5,gateMat,0,6,0,finish);
+ scene.add(finish);
+ // Detailed generic modern sports coupe (fictional design, not a licensed real-world model).
+ car=new T.Group();
+ let paint=mat($('paint').value,.22,.72),paintDark=mat(0x17232d,.28,.55),
+     glass=mat(0x142b3a,.12,.45),rubber=mat(0x090b0e,.92,0),
+     chrome=mat(0xaebbc2,.22,.8),lamp= new T.MeshStandardMaterial({color:0xeaf7ff,emissive:0x9bcfff,emissiveIntensity:1.35}),
+     redLamp=new T.MeshStandardMaterial({color:0xff2020,emissive:0xb40000,emissiveIntensity:.9});
+ // Sculpted lower body with tapered nose and rear haunches.
+ let bodyShape=new T.Shape();bodyShape.moveTo(-1.28,-3.35);bodyShape.quadraticCurveTo(-1.65,-3.15,-1.68,-2.35);bodyShape.lineTo(-1.72,1.95);bodyShape.quadraticCurveTo(-1.68,3.0,-1.15,3.35);bodyShape.lineTo(1.15,3.35);bodyShape.quadraticCurveTo(1.68,3.0,1.72,1.95);bodyShape.lineTo(1.68,-2.35);bodyShape.quadraticCurveTo(1.65,-3.15,1.28,-3.35);bodyShape.closePath();
+ let bodyGeo=new T.ExtrudeGeometry(bodyShape,{depth:.82,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.12,bevelThickness:.12});
+ bodyGeo.rotateX(Math.PI/2);bodyGeo.translate(0,1.12,.41);
+ let bodyMesh=new T.Mesh(bodyGeo,paint);car.add(bodyMesh);
+ addBox(3.12,.32,5.9,paint,0,.91,0,car);
+ // Bonnet, rear deck and aerodynamic bumpers.
+ addBox(2.85,.16,1.65,paint,0,1.52,-2.35,car);
+ addBox(2.9,.2,1.0,paint,0,1.48,2.55,car);
+ addBox(3.25,.32,.34,paintDark,0,.86,-3.48,car);
+ addBox(3.25,.34,.34,paintDark,0,.88,3.48,car);
+ // Sloped glasshouse, roof and individual side windows.
+ let cabin=new T.Group();cabin.position.set(0,1.48,.32);cabin.rotation.x=-.055;car.add(cabin);
+ addBox(2.48,.12,2.55,paint,0,1.05,.05,cabin);
+ let wind=addBox(2.36,.82,.12,glass,0,.65,-.83,cabin);wind.rotation.x=-.25;
+ let rearGlass=addBox(2.28,.72,.12,glass,0,.68,1.02,cabin);rearGlass.rotation.x=.34;
+ addBox(2.38,.13,1.78,paint,0,1.13,.12,cabin);
+ for(let side of [-1,1]){
+   let sideWindow=addBox(.1,.68,1.55,glass,side*1.22,.66,.12,cabin);sideWindow.rotation.x=.03;
+   let pillar=addBox(.13,.9,.13,paint,side*1.22,.65,-.78,cabin);pillar.rotation.x=-.2;
+   let pillar2=addBox(.13,.85,.13,paint,side*1.22,.65,.98,cabin);pillar2.rotation.x=.25;
+   let mirror=addBox(.42,.22,.3,paint,side*1.52,1.16,-.92,car);mirror.rotation.z=side*.12;
+   // Door seams and flush handles.
+   for(let z of [-.25,.72]){let seam=addBox(.018,.56,.018,paintDark,side*1.625,.98,z,car)}
+   addBox(.045,.07,.22,chrome,side*1.64,1.25,.45,car);
+ }
+ // Wheel arches, performance tyres, alloy rims and visible spokes.
+ frontWheelPivots=[];
+ for(let x of [-1.72,1.72])for(let z of [-2.25,2.25]){
+   let pivot=new T.Group();pivot.position.set(x,.69,z);car.add(pivot);
+   let tyre=new T.Mesh(new T.CylinderGeometry(.66,.66,.42,32),rubber);tyre.rotation.z=Math.PI/2;pivot.add(tyre);
+   let rim=new T.Mesh(new T.CylinderGeometry(.43,.43,.445,24),chrome);rim.rotation.z=Math.PI/2;pivot.add(rim);
+   let inset=new T.Mesh(new T.CylinderGeometry(.32,.32,.46,24),paintDark);inset.rotation.z=Math.PI/2;pivot.add(inset);
+   let hub=new T.Mesh(new T.CylinderGeometry(.105,.105,.48,16),chrome);hub.rotation.z=Math.PI/2;pivot.add(hub);
+   for(let k=0;k<10;k++){let a=k*Math.PI/5,spoke=addBox(.055,.34,.07,chrome,0,Math.cos(a)*.19,Math.sin(a)*.19,pivot);spoke.rotation.x=a}
+   if(z<0)frontWheelPivots.push(pivot);
+ }
+ // Front grille, air intakes, LED headlights and rear light bar.
+ addBox(1.05,.42,.08,paintDark,0,1.02,-3.56,car);
+ for(let x of [-1.18,1.18]){addBox(.78,.19,.12,lamp,x,1.43,-3.49,car);addBox(.56,.12,.1,paintDark,x,1.13,-3.52,car)}
+ addBox(2.65,.16,.08,redLamp,0,1.46,3.48,car);
+ for(let x of [-1.1,1.1]){let exhaust=new T.Mesh(new T.CylinderGeometry(.12,.12,.22,16),chrome);exhaust.rotation.x=Math.PI/2;exhaust.position.set(x,.66,3.52);car.add(exhaust)}
+ // Small rear spoiler and side skirts.
+ addBox(2.45,.12,.38,paint,0,1.82,3.0,car);
+ addBox(.12,.24,.12,paintDark,-1.0,1.7,3.0,car);addBox(.12,.24,.12,paintDark,1.0,1.7,3.0,car);
+ for(let x of [-1.65,1.65])addBox(.16,.2,4.2,paintDark,x,.67,0,car);
+ scene.add(car);resize();addEventListener('resize',resize);$('start').disabled=false;renderIdle();
+}
+function resize(){if(!renderer)return;let w=canvas.clientWidth||960,h=w*9/16;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function sample(t){let idx=Math.max(0,Math.min(route.length-2,Math.floor(t*(route.length-1)))),f=t*(route.length-1)-idx,a=route[idx],b=route[idx+1];let p=a.p.clone().lerp(b.p,f),tan=a.t.clone().lerp(b.t,f).normalize(),side=new T.Vector3(-tan.z,0,tan.x).normalize();return {p,tan,side}}
+function render(){
+ if(!carWorld)return;
+ let cp=carWorld.clone();
+ // On asphalt, use the smoothly interpolated road height only. Do not mix
+ // in the uneven terrain height, which can make the car bob up and down.
+ const onRoad=nearestRoadDistance<14;
+ cp.y=(onRoad?nearestRoadY:terrainHeight(cp.x,cp.z))+2.0+jumpHeight;
+ car.position.copy(cp);
+ car.rotation.y=carYaw;car.rotation.z=-steerAngle*.12;
+ for(const w of frontWheelPivots)w.rotation.y=-steerAngle;
+ let forward=new T.Vector3(-Math.sin(carYaw),0,-Math.cos(carYaw));
+ let behind=cp.clone().addScaledVector(forward,-18).add(new T.Vector3(0,8,0));
+ let ahead=cp.clone().addScaledVector(forward,30).add(new T.Vector3(0,3,0));
+ camera.position.lerp(behind,.16);camera.lookAt(ahead);renderer.render(scene,camera)
+}
+function renderIdle(){
+ dist=0;offset=0;headingOffset=0;
+ if(route.length){carWorld=route[0].p.clone();carYaw=Math.atan2(-route[0].t.x,-route[0].t.z)}
+ render()
+}
+function updateNearestRoad(){
+ let best=Infinity,bestY=0,bestIndex=0;
+ for(let i=0;i<route.length-1;i++){
+   const a=route[i].p,b=route[i+1].p;
+   const dx=b.x-a.x,dz=b.z-a.z,den=dx*dx+dz*dz;
+   const f=den>0?Math.max(0,Math.min(1,((carWorld.x-a.x)*dx+(carWorld.z-a.z)*dz)/den)):0;
+   const px=a.x+dx*f,pz=a.z+dz*f;
+   const ex=carWorld.x-px,ez=carWorld.z-pz,d=ex*ex+ez*ez;
+   if(d<best){best=d;bestIndex=i;bestY=a.y+(b.y-a.y)*f}
+ }
+ nearestRoadDistance=Math.sqrt(best);
+ nearestRoadY=bestY;
+ dist=bestIndex/(route.length-1)*TOTAL;
+ return route[bestIndex];
+}
+function fmt(s){let m=Math.floor(s/60),sec=Math.floor(s%60),ms=Math.floor(s%1*1000);return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(ms).padStart(3,'0')}`}
+function getAttempts(){try{return Number(localStorage.getItem('ole_attempts')||0)}catch{return 0}}
+function updateAttempts(){ $('attempts').textContent=String(getAttempts()) }
+function records(){try{return JSON.parse(localStorage.getItem('fjell_scores')||'[]')}catch{return []}}
+function scores(){let a=records().sort((a,b)=>a.time-b.time).slice(0,10);$('scores').innerHTML=a.length?a.map((x,i)=>`<li>${i+1}. Ole <span>${fmt(x.time)}</span></li>`).join(''):'<li>Ingen tider enno</li>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function soundStart(){try{let AC=window.AudioContext||window.webkitAudioContext;audio=new AC();engine=audio.createOscillator();let filter=audio.createBiquadFilter();engineGain=audio.createGain();engine.type='sawtooth';engine.frequency.value=65;filter.type='lowpass';filter.frequency.value=450;engineGain.gain.value=.018;engine.connect(filter);filter.connect(engineGain);engineGain.connect(audio.destination);engine.start()}catch(e){}}
+
+// Shared game statistics and owner-controlled maintenance mode.
+const GAME_API='/api/game';
+let siteIsClosed=false;
+async function gameApiEvent(type,time){
+  try{
+    await fetch(GAME_API+'/event',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({type,time:Number.isFinite(time)?time:undefined})});
+  }catch(e){/* The game remains playable if statistics are temporarily unavailable. */}
+}
+async function checkGameAvailability(){
+  try{
+    const r=await fetch(GAME_API+'/status',{cache:'no-store'});
+    if(!r.ok)return;
+    const d=await r.json();
+    const wasClosed=siteIsClosed;
+    siteIsClosed=!!d.closed;
+    if(siteIsClosed){
+      if(running){running=false;clearKeys();cancelAnimationFrame(raf);}
+      $('start').disabled=true;
+      $('msg').textContent='SPELET ER MELLLOMBELS STENGT AV MODERATOR. Prøv igjen seinare.';
+      $('overlay').style.display='grid';
+      $('resultTitle').textContent='SPELET ER STENGT';
+      $('resultTime').textContent='🛠️';
+      $('resultText').textContent='Ole Bjerk Racing er mellombels stengt. Kom tilbake seinare!';
+      $('again').style.display='none';
+    }else if(wasClosed){
+      $('start').disabled=false;
+      $('again').style.display='';
+      $('overlay').style.display='none';
+      $('msg').textContent='Spelet er ope igjen. Lykke til!';
+    }
+  }catch(e){/* If the API is unavailable, allow play but do not claim stats are online. */}
+}
+
+function start(){if(siteIsClosed)return;gameApiEvent('start');clearKeys();localStorage.setItem('ole_attempts',String(getAttempts()+1));updateAttempts();running=true;elapsed=0;dist=0;speed=0;offset=0;steerAngle=0;lateralVelocity=0;headingOffset=0;jumpHeight=0;jumpVelocity=0;carWorld=route[0].p.clone();carYaw=Math.atan2(-route[0].t.x,-route[0].t.z);last=performance.now();if(audio)audio.resume();else soundStart();$('start').disabled=true;$('msg').textContent='Løpet er i gang! Køyr til mål – utan tidsgrense. Du kan køyre av vegen og utforske!';raf=requestAnimationFrame(loop)}
+function loop(now){if(!running)return;let dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
+ let gas=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,turbo=keys.ShiftLeft||keys.ShiftRight;
+ let max=turbo?310:245;
+ if(gas)speed=Math.min(max,speed+(turbo?170:125)*dt);
+ if(brake){if(speed>8)speed=Math.max(0,speed-240*dt);else speed=Math.max(-65,speed-65*dt)}
+ if(!gas&&!brake){if(speed>0)speed=Math.max(0,speed-14*dt);else speed=Math.min(0,speed+10*dt)}
+ const steerInput=(right?1:0)-(left?1:0);
+ steerAngle+=(steerInput*.62-steerAngle)*Math.min(1,dt*8);
+ // Independent vehicle physics: steering rotates the car's own heading.
+ // The car moves through world space and is never pulled back onto the road spline.
+ const turnRate=(.42+Math.min(Math.abs(speed)/90,1.15))*(Math.abs(speed)<12?1.9:1);
+ if(Math.abs(speed)>0.5)carYaw-=steerInput*turnRate*dt*(speed<0?-1:1);
+ carYaw=Math.atan2(Math.sin(carYaw),Math.cos(carYaw));
+ const forwardX=-Math.sin(carYaw),forwardZ=-Math.cos(carYaw);
+ carWorld.x+=forwardX*speed*dt*1.7;
+ carWorld.z+=forwardZ*speed*dt*1.7;
+ let nearest=updateNearestRoad();
+ // No ramps or road obstacles: the car stays grounded on the asphalt.
+ jumpHeight=0;jumpVelocity=0;
+ const airborne=jumpHeight>1.0;
+ const hit=obstacles.find(o=>(o.x-carWorld.x)**2+(o.z-carWorld.z)**2<(o.r+2.0)**2);
+ if(hit&&!airborne&&nearestRoadDistance>15){crash(hit.label==='hinder'?'Du trefte ei hindring i vegen!':hit.label==='fjell'?'Du køyrde inn i fjellet!':'Du krasja i eit tre eller ein stein!');return}
+ const offRoad=nearestRoadDistance>13;
+ if(offRoad){
+   speed=Math.min(speed,50);
+   speed*=Math.pow(.975,dt*60);
+   let slopeX=(terrainHeight(carWorld.x+3,carWorld.z)-terrainHeight(carWorld.x-3,carWorld.z))/6;
+   let slopeZ=(terrainHeight(carWorld.x,carWorld.z+3)-terrainHeight(carWorld.x,carWorld.z-3))/6;
+   if(Math.hypot(slopeX,slopeZ)>.82&&!airborne){crash('Du køyrde inn i ei altfor bratt fjellside!');return}
+   if(Math.abs(carWorld.x)>850||carWorld.z>1200||carWorld.z< -TOTAL-1000){crash('Du køyrde ut av det spelbare fjellområdet!');return}
+ }
+ let pct=Math.min(100,dist/TOTAL*100);$('timer').textContent=fmt(elapsed);$('speed').textContent=Math.round(Math.abs(speed))+' km/t';$('gear').textContent=speed< -1?'R':speed<3?'N':speed<65?'1':speed<115?'2':speed<170?'3':speed<225?'4':'5';$('progress').textContent=Math.floor(pct)+'%';
+ if(engine){engine.frequency.setTargetAtTime(55+Math.abs(speed)*.75+(turbo?35:0),audio.currentTime,.07);engineGain.gain.setTargetAtTime(.012+Math.abs(speed)/14000,audio.currentTime,.1)}
+ render();if(dist>=TOTAL-65){finish();return}raf=requestAnimationFrame(loop)}
+function crash(reason){gameApiEvent('crash',elapsed);$('finishHeadline').style.display='none';$('rocketShow').style.display='none';$('timeLabel').style.display='none';running=false;clearKeys();cancelAnimationFrame(raf);$('start').disabled=false;$('resultTitle').textContent='KRÆSJ!';$('resultTime').textContent=fmt(elapsed);$('resultText').textContent=reason+' Trykk START PÅ NYTT for å prøve igjen.';$('again').textContent='START PÅ NYTT';$('overlay').style.display='grid';$('msg').textContent='Du krasja! Du kan starte eit nytt løp.'}
+function finish(){if(!running)return;gameApiEvent('finish',elapsed);running=false;clearKeys();cancelAnimationFrame(raf);$('start').disabled=false;let time=elapsed,a=records();a.push({name:'Ole',time});localStorage.setItem('fjell_scores',JSON.stringify(a));scores();$('finishHeadline').style.display='block';$('rocketShow').style.display='block';$('timeLabel').style.display='block';$('resultTitle').textContent='DU ER I MÅL!';$('resultTime').textContent=fmt(time);$('resultText').textContent='Ole Bjerk Good Boy! Du brukte '+fmt(time)+'.';$('again').textContent='KØYR IGJEN';$('overlay').style.display='grid';$('msg').textContent='Du fullførte fjellruta!'}
+$('start').onclick=start;$('again').onclick=()=>{$('overlay').style.display='none';start()};$('clear').onclick=()=>{if(confirm('Nullstille lokale tider?')){localStorage.removeItem('fjell_scores');localStorage.removeItem('ole_attempts');updateAttempts();scores()}};
+$('paint').onchange=()=>{if(car){let color=new T.Color($('paint').value);car.children.forEach(o=>{if(o.material&&o.material.metalness>.5)o.material.color.copy(color)})}};
+addEventListener('keydown',e=>{
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+ if(!running){clearKeys();return}
+ // Use physical key codes, not e.key: Shift changes "w" to "W" and can
+ // otherwise leave two different key-state entries stuck at once.
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)){
+   keys[e.code]=true;
+ }
+});
+addEventListener('keyup',e=>{
+ if(e.code)keys[e.code]=false;
+});
+addEventListener('blur',clearKeys);
+
+// Mobile touch controls: hold a control to keep the corresponding input active.
+const mobileButtons=[...document.querySelectorAll('#mobileControls [data-key]')];
+function releaseMobileButton(btn){
+  const code=btn.dataset.key;
+  if(code) keys[code]=false;
+  btn.classList.remove('pressed');
+}
+mobileButtons.forEach(btn=>{
+  btn.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(!running)return;
+    if(btn.setPointerCapture) btn.setPointerCapture(e.pointerId);
+    keys[btn.dataset.key]=true;
+    btn.classList.add('pressed');
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>{
+    btn.addEventListener(type,e=>{e.preventDefault();releaseMobileButton(btn)});
+  });
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+});
+function releaseAllMobileButtons(){mobileButtons.forEach(releaseMobileButton)}
+addEventListener('blur',releaseAllMobileButtons);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAllMobileButtons()});
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys()});
+$('start').addEventListener('pointerdown',clearKeys);
+$('again').addEventListener('pointerdown',clearKeys);
+scores();updateAttempts();checkGameAvailability();setInterval(checkGameAvailability,10000);try{init()}catch(e){$('msg').textContent='Feil ved oppstart av 3D-spelet: '+e.message}
+})();
+</script></body></html>
